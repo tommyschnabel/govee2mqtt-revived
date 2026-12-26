@@ -24,6 +24,7 @@ use crate::service::segment_batch::{
     plan_requests, requests_for, Rgb, SegmentRequest, SegmentSetting, SegmentWish,
 };
 use crate::service::segment_resend::MissedSegments;
+use crate::service::topic_prefix::mqtt_topic;
 use crate::temperature::{TemperatureScale, TemperatureValue};
 use crate::undoc_api::{DeviceEntry, GoveeUndocumentedApi, LightEffectCategory, LightEffectEntry};
 use anyhow::Context;
@@ -3148,7 +3149,7 @@ impl State {
             let Some(hass) = state.get_hass_client().await else {
                 return;
             };
-            let topic = format!("gv2mqtt/{}/scene-applied", topic_safe_id(&device));
+            let topic = mqtt_topic(format!("gv2mqtt/{}/scene-applied", topic_safe_id(&device)));
             if let Err(err) = hass
                 .publish_obj(topic, scene_applied_event(&scene, path))
                 .await

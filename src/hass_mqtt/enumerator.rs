@@ -36,6 +36,7 @@ use crate::service::quirks::{
     sku_has_screen_sync_modes, sku_has_untried_element_switches, sku_supports_video_mode,
 };
 use crate::service::state::StateHandle;
+use crate::service::topic_prefix::topic_prefix;
 use crate::version_info::govee_version;
 use anyhow::Context;
 
@@ -91,7 +92,8 @@ async fn enumerate_scenes(state: &StateHandle, entities: &mut EntityList) -> any
             Ok(items) => {
                 for oc in items {
                     let unique_id = format!(
-                        "gv2mqtt-one-click-{}",
+                        "{}-one-click-{}",
+                        topic_prefix(),
                         Uuid::new_v5(&Uuid::NAMESPACE_DNS, oc.name.as_bytes()).simple()
                     );
                     entities.add(SceneConfig {

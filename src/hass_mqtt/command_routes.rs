@@ -113,7 +113,9 @@ pub fn instantiate_route(route: &str, params: &[(&str, &str)]) -> anyhow::Result
         }
     }
 
-    Ok(CommandTopic(topic.join("/")))
+    Ok(CommandTopic(crate::service::topic_prefix::mqtt_topic(
+        topic.join("/"),
+    )))
 }
 
 /// The `:id` segment of `topic` when it matches a registered command route.
@@ -132,6 +134,7 @@ pub fn is_segment_command(topic: &str) -> bool {
 }
 
 fn param_from_topic<'a>(topic: &'a str, route: &str, param: &str) -> Option<&'a str> {
+    let route = crate::service::topic_prefix::mqtt_topic(route);
     let topic_segs: Vec<&str> = topic.split('/').collect();
     let route_segs: Vec<&str> = route.split('/').collect();
     if topic_segs.len() != route_segs.len() {

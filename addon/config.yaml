@@ -48,6 +48,7 @@ schema:
   mqtt_tls: "bool?"
   mqtt_ca: "str?"
   hass_discovery_prefix: "str?"
+  mqtt_topic_prefix: "str?"
   debug_level: "str?"
   no_multicast: "bool?"
   broadcast_all: "bool?"

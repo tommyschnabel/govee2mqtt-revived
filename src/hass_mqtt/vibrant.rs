@@ -11,6 +11,7 @@ use crate::lan_api::DeviceColor;
 use crate::service::device::Device as ServiceDevice;
 use crate::service::hass::{availability_topic, topic_safe_id, HassClient};
 use crate::service::state::StateHandle;
+use crate::service::topic_prefix::mqtt_topic;
 use anyhow::Context;
 use async_trait::async_trait;
 use mosquitto_rs::router::{Params, Payload, State};
@@ -50,7 +51,7 @@ impl VibrantColorLight {
                     VIBRANT_COLOR_COMMAND_ROUTE,
                     &[("id", &id), ("slot", &number)],
                 )?,
-                state_topic: format!("gv2mqtt/light/{id}/vibrant/{number}/state"),
+                state_topic: mqtt_topic(format!("gv2mqtt/light/{id}/vibrant/{number}/state")),
                 optimistic: false,
                 supported_color_modes: vec!["rgb".to_string()],
                 brightness: false,

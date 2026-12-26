@@ -3,6 +3,7 @@ use crate::hass_mqtt::instance::{publish_entity_config, EntityInstance};
 use crate::service::device::Device as ServiceDevice;
 use crate::service::hass::{availability_topic, topic_safe_id, HassClient};
 use crate::service::state::StateHandle;
+use crate::service::topic_prefix::mqtt_topic;
 use async_trait::async_trait;
 use serde::Serialize;
 
@@ -59,7 +60,7 @@ impl LeakSensor {
                     device_class: Some("moisture"),
                     icon: None,
                 },
-                state_topic: format!("gv2mqtt/binary_sensor/{unique_id}/state"),
+                state_topic: mqtt_topic(format!("gv2mqtt/binary_sensor/{unique_id}/state")),
                 payload_on: "ON",
                 payload_off: "OFF",
             },
@@ -126,7 +127,7 @@ impl KettleOutOfWater {
                     device_class: Some("problem"),
                     icon: Some("mdi:kettle-alert".to_string()),
                 },
-                state_topic: format!("gv2mqtt/binary_sensor/{unique_id}/state"),
+                state_topic: mqtt_topic(format!("gv2mqtt/binary_sensor/{unique_id}/state")),
                 payload_on: "ON",
                 payload_off: "OFF",
             },
@@ -191,7 +192,7 @@ impl TankEmpty {
                     device_class: Some("problem"),
                     icon: Some("mdi:water-alert-outline".to_string()),
                 },
-                state_topic: format!("gv2mqtt/binary_sensor/{unique_id}/state"),
+                state_topic: mqtt_topic(format!("gv2mqtt/binary_sensor/{unique_id}/state")),
                 payload_on: "ON",
                 payload_off: "OFF",
             },
@@ -255,7 +256,7 @@ impl KettleOnBase {
                     device_class: None,
                     icon: Some("mdi:kettle".to_string()),
                 },
-                state_topic: format!("gv2mqtt/binary_sensor/{unique_id}/state"),
+                state_topic: mqtt_topic(format!("gv2mqtt/binary_sensor/{unique_id}/state")),
                 payload_on: "ON",
                 payload_off: "OFF",
             },

@@ -1,5 +1,6 @@
 use crate::service::device::Device as ServiceDevice;
 use crate::service::hass::topic_safe_id;
+use crate::service::topic_prefix::bridge_device_id;
 use crate::version_info::govee_version;
 use serde::Serialize;
 
@@ -63,7 +64,7 @@ impl Device {
             model: device.sku.to_string(),
             sw_version: None,
             suggested_area: device.room_name().map(|s| s.to_string()),
-            via_device: Some("gv2mqtt".to_string()),
+            via_device: Some(bridge_device_id()),
             identifiers: vec![
                 format!("gv2mqtt-{}", topic_safe_id(device)),
                 /*
@@ -83,7 +84,7 @@ impl Device {
             sw_version: Some(govee_version().to_string()),
             suggested_area: None,
             via_device: None,
-            identifiers: vec!["gv2mqtt".to_string()],
+            identifiers: vec![bridge_device_id()],
             connections: vec![],
         }
     }

@@ -11,6 +11,7 @@ use crate::service::hass::{
     HassClient, IdParameter,
 };
 use crate::service::state::StateHandle;
+use crate::service::topic_prefix::mqtt_topic;
 use async_trait::async_trait;
 use mosquitto_rs::router::{Params, Payload, State};
 use serde::Serialize;
@@ -312,7 +313,10 @@ pub struct AutoStopConfig {
 }
 
 fn auto_stop_state_topic(device: &ServiceDevice) -> String {
-    format!("gv2mqtt/{id}/auto-stop/state", id = topic_safe_id(device))
+    mqtt_topic(format!(
+        "gv2mqtt/{id}/auto-stop/state",
+        id = topic_safe_id(device)
+    ))
 }
 
 fn on_off(on: bool) -> &'static str {

@@ -7,6 +7,10 @@ the topics by itself.
 `<id>` is the device ID without colons, such as `AABBCCDDEEFF1122`. `<prefix>`
 is the discovery prefix, `homeassistant` unless you changed it.
 
+Every `gv2mqtt` below is the topic prefix, `GOVEE_MQTT_TOPIC_PREFIX`. It is
+`gv2mqtt` unless you changed it, for example for a second bridge on the same
+broker.
+
 ## Access control
 
 A broker user for the bridge needs:

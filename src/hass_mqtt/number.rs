@@ -10,6 +10,7 @@ use crate::service::hass::{
     availability_topic, topic_safe_id, topic_safe_string, HassClient, IdParameter,
 };
 use crate::service::state::StateHandle;
+use crate::service::topic_prefix::mqtt_topic;
 use anyhow::{anyhow, Context};
 use async_trait::async_trait;
 use mosquitto_rs::router::{Params, Payload, State};
@@ -98,7 +99,7 @@ impl WorkModeNumber {
             NUMBER_COMMAND_ROUTE,
             &[("id", &id), ("mode_name", &mode), ("work_mode", &mode_num)],
         )?;
-        let state_topic = format!("gv2mqtt/number/{id}/state/{mode}");
+        let state_topic = mqtt_topic(format!("gv2mqtt/number/{id}/state/{mode}"));
 
         let availability_topic = availability_topic();
         let unique_id = format!("gv2mqtt-{id}-{mode}-number");
@@ -245,7 +246,10 @@ pub struct MusicSensitivityNumber {
 }
 
 fn music_sensitivity_state_topic(device: &ServiceDevice) -> String {
-    format!("gv2mqtt/{}/notify-music-sensitivity", topic_safe_id(device))
+    mqtt_topic(format!(
+        "gv2mqtt/{}/notify-music-sensitivity",
+        topic_safe_id(device)
+    ))
 }
 
 #[async_trait]
@@ -374,7 +378,7 @@ impl EffectSpeedNumber {
                     icon: Some("mdi:speedometer".to_string()),
                 },
                 command_topic: instantiate_route(EFFECT_SPEED_COMMAND_ROUTE, &[("id", &id)])?,
-                state_topic: Some(format!("gv2mqtt/{id}/notify-effect-speed")),
+                state_topic: Some(mqtt_topic(format!("gv2mqtt/{id}/notify-effect-speed"))),
                 payload_reset: Some(UNKNOWN_NUMBER_PAYLOAD),
                 min: Some(0.),
                 max: Some(100.),
@@ -501,7 +505,10 @@ pub async fn mqtt_ripple_flow_rate_command(
 }
 
 fn brightness_pref_state_topic(device: &ServiceDevice) -> String {
-    format!("gv2mqtt/{}/notify-brightness-pref", topic_safe_id(device))
+    mqtt_topic(format!(
+        "gv2mqtt/{}/notify-brightness-pref",
+        topic_safe_id(device)
+    ))
 }
 
 fn parse_brightness_pref(value: &str) -> anyhow::Result<u8> {
@@ -604,7 +611,10 @@ pub async fn mqtt_set_brightness_pref(
 }
 
 fn motion_timeout_state_topic(device: &ServiceDevice) -> String {
-    format!("gv2mqtt/{}/notify-motion-timeout", topic_safe_id(device))
+    mqtt_topic(format!(
+        "gv2mqtt/{}/notify-motion-timeout",
+        topic_safe_id(device)
+    ))
 }
 
 fn parse_motion_timeout(value: &str) -> anyhow::Result<u16> {

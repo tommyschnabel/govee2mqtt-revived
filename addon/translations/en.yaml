@@ -10,6 +10,12 @@ configuration:
     description: >-
       Leave blank unless you changed the MQTT discovery prefix in Home
       Assistant (default "homeassistant").
+  mqtt_topic_prefix:
+    name: MQTT Topic Prefix
+    description: >-
+      Leave blank unless a second Govee to MQTT bridge, for another Govee
+      account, uses the same broker. Give that one its own prefix, such as
+      "gv2mqtt_2" (letters, digits and "_"). Default "gv2mqtt".
   offline_unavailable:
     name: Unavailable When Offline
     description: >-

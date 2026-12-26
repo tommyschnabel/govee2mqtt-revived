@@ -11,6 +11,7 @@ use crate::platform_api::{DeviceParameters, DeviceType, IntegerRange};
 use crate::service::device::Device as ServiceDevice;
 use crate::service::hass::{availability_topic, topic_safe_id, HassClient, IdParameter};
 use crate::service::state::StateHandle;
+use crate::service::topic_prefix::mqtt_topic;
 use anyhow::anyhow;
 use async_trait::async_trait;
 use mosquitto_rs::router::{Params, Payload, State};
@@ -78,11 +79,12 @@ impl Humidifier {
 
         let target_humidity_command_topic =
             instantiate_route(HUMIDIFIER_SET_TARGET_ROUTE, &[("id", &id)])?;
-        let target_humidity_state_topic = format!("gv2mqtt/humidifier/{id}/notify-target");
-        let state_topic = format!("gv2mqtt/humidifier/{id}/state");
+        let target_humidity_state_topic =
+            mqtt_topic(format!("gv2mqtt/humidifier/{id}/notify-target"));
+        let state_topic = mqtt_topic(format!("gv2mqtt/humidifier/{id}/state"));
 
         let mode_command_topic = instantiate_route(HUMIDIFIER_SET_MODE_ROUTE, &[("id", &id)])?;
-        let mode_state_topic = format!("gv2mqtt/humidifier/{id}/notify-mode");
+        let mode_state_topic = mqtt_topic(format!("gv2mqtt/humidifier/{id}/notify-mode"));
 
         let unique_id = format!("gv2mqtt-{id}-humidifier");
 

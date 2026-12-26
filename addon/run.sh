@@ -57,6 +57,11 @@ if bashio::config.has_value hass_discovery_prefix ; then
   export GOVEE_HASS_DISCOVERY_PREFIX
 fi
 
+if bashio::config.has_value mqtt_topic_prefix ; then
+  GOVEE_MQTT_TOPIC_PREFIX="$(bashio::config mqtt_topic_prefix)"
+  export GOVEE_MQTT_TOPIC_PREFIX
+fi
+
 if bashio::config.has_value debug_level ; then
   export RUST_LOG="$(bashio::config debug_level)"
 fi

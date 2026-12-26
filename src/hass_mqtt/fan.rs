@@ -19,6 +19,7 @@ use crate::hass_mqtt::work_mode::{ParsedWorkMode, SpeedAxis};
 use crate::service::device::Device as ServiceDevice;
 use crate::service::hass::{availability_topic, topic_safe_id, HassClient, IdParameter};
 use crate::service::state::StateHandle;
+use crate::service::topic_prefix::mqtt_topic;
 use anyhow::{anyhow, Context};
 use async_trait::async_trait;
 use mosquitto_rs::router::{Params, Payload, State};
@@ -182,7 +183,7 @@ impl Fan {
         ) = match &axis {
             Some(axis) => (
                 Some(instantiate_route(FAN_SET_PERCENTAGE_ROUTE, &[("id", &id)])?),
-                Some(format!("gv2mqtt/fan/{id}/notify-percentage")),
+                Some(mqtt_topic(format!("gv2mqtt/fan/{id}/notify-percentage"))),
                 Some(axis.speed_range_max()),
                 Some(RESET_PAYLOAD),
             ),
@@ -195,7 +196,7 @@ impl Fan {
             } else {
                 (
                     Some(instantiate_route(SET_WORK_MODE_ROUTE, &[("id", &id)])?),
-                    Some(format!("gv2mqtt/fan/{id}/notify-preset-mode")),
+                    Some(mqtt_topic(format!("gv2mqtt/fan/{id}/notify-preset-mode"))),
                     Some(RESET_PAYLOAD),
                 )
             };
@@ -215,7 +216,7 @@ impl Fan {
                     SWITCH_COMMAND_ROUTE,
                     &[("id", &id), ("instance", OSCILLATION_INSTANCE)],
                 )?),
-                Some(format!("gv2mqtt/fan/{id}/notify-oscillation")),
+                Some(mqtt_topic(format!("gv2mqtt/fan/{id}/notify-oscillation"))),
                 // `mqtt_switch_command` parses ON/OFF, not HA's
                 // `oscillate_on`/`oscillate_off` defaults.
                 Some("ON"),
@@ -240,7 +241,7 @@ impl Fan {
                     icon: None,
                 },
                 command_topic,
-                state_topic: format!("gv2mqtt/fan/{id}/state"),
+                state_topic: mqtt_topic(format!("gv2mqtt/fan/{id}/state")),
                 optimistic: !use_iot,
                 percentage_command_topic,
                 percentage_state_topic,

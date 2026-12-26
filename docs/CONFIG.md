@@ -161,6 +161,23 @@ app, leave these fields blank — they are filled in automatically.
 |`--mqtt-tls`|`GOVEE_MQTT_TLS`|`mqtt_tls`|*(off)*|Connect with TLS, trusting the usual certificate authorities|
 |`--mqtt-ca`|`GOVEE_MQTT_CA`|`mqtt_ca`|*(none)*|Certificate file or directory of your own certificate authority. Turns TLS on|
 |`--hass-discovery-prefix`|`GOVEE_HASS_DISCOVERY_PREFIX`|`hass_discovery_prefix`|`homeassistant`|Must match the discovery prefix of Home Assistant's MQTT integration|
+|`--mqtt-topic-prefix`|`GOVEE_MQTT_TOPIC_PREFIX`|`mqtt_topic_prefix`|`gv2mqtt`|First segment of every topic the bridge uses. Letters, digits and `_`. See below|
+
+### A second Govee account
+
+One bridge signs in to one Govee account. For devices on a second account, run
+a second bridge on the same broker and give it its own `GOVEE_MQTT_TOPIC_PREFIX`,
+such as `gv2mqtt_2`. With the same prefix the two share
+`gv2mqtt/availability`, and either one going offline makes every entity of
+both unavailable.
+
+The prefix also names the bridge's own device in Home Assistant, its Purge
+Caches button and its one-click scenes. Device entities keep their ids. The
+LAN API needs UDP port 4002, so only one bridge on a host can use it: run the
+second one without host networking, and leave LAN control to the first.
+Change its `HTTP_PORT` if both share a network. Changing the prefix of a
+bridge that is already set up leaves its old bridge device behind in Home
+Assistant, to delete by hand.
 
 With TLS the default port becomes `8883`, and the broker's certificate must
 match the host name or address you give. In the Home Assistant app, set

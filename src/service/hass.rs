@@ -31,6 +31,7 @@ use crate::service::platform_mqtt::{classify_ca, system_ca_location, CaLocation}
 use crate::service::quirks::Quirk;
 use crate::service::segment_batch::SegmentWish;
 use crate::service::state::StateHandle;
+use crate::service::topic_prefix::{mqtt_topic, normalize_topic_prefix};
 use crate::temperature::TemperatureScale;
 use anyhow::Context;
 use async_channel::Receiver;
@@ -70,7 +71,7 @@ fn resolve_mqtt_route_pattern(pattern: &str, disco_prefix: &str) -> String {
     if pattern == HASS_STATUS_ROUTE_PATTERN {
         format!("{disco_prefix}/status")
     } else {
-        pattern.to_string()
+        mqtt_topic(pattern)
     }
 }
 
@@ -418,6 +419,14 @@ pub struct HassArguments {
     #[arg(long, global = true)]
     hass_discovery_prefix: Option<String>,
 
+    /// The first segment of every MQTT topic, and the id of the bridge's
+    /// own device in Home Assistant. Give a second bridge on the same broker
+    /// its own prefix. Letters, digits and "_" only.
+    /// You may also set this via the GOVEE_MQTT_TOPIC_PREFIX environment
+    /// variable. If unspecified, uses "gv2mqtt".
+    #[arg(long, global = true)]
+    mqtt_topic_prefix: Option<String>,
+
     /// The temperature scale to use when showing temperature values as
     /// entities in home assistant. Can be either "C" or "F" for Celsius
     /// or Fahrenheit respectively.
@@ -502,6 +511,14 @@ impl HassArguments {
             None => opt_env_var("GOVEE_HASS_DISCOVERY_PREFIX")?,
         };
         Ok(normalize_discovery_prefix(prefix.as_deref()))
+    }
+
+    pub fn mqtt_topic_prefix(&self) -> anyhow::Result<String> {
+        let prefix = match &self.mqtt_topic_prefix {
+            Some(p) => Some(p.to_string()),
+            None => opt_env_var("GOVEE_MQTT_TOPIC_PREFIX")?,
+        };
+        normalize_topic_prefix(prefix.as_deref()).context("GOVEE_MQTT_TOPIC_PREFIX")
     }
 
     pub fn temperature_scale(&self) -> anyhow::Result<TemperatureScale> {
@@ -720,55 +737,61 @@ pub fn topic_safe_id(device: &ServiceDevice) -> String {
 }
 
 pub fn switch_instance_state_topic(device: &ServiceDevice, instance: &str) -> String {
-    format!(
+    mqtt_topic(format!(
         "gv2mqtt/switch/{id}/{instance}/state",
         id = topic_safe_id(device)
-    )
+    ))
 }
 
 /// Holds the retained EnergyCounterState of a plug. Home Assistant
 /// doesn't subscribe to it, see mqtt_energy_counter
 pub fn energy_counter_topic(device: &ServiceDevice) -> String {
-    format!("gv2mqtt/energy/{id}/counter", id = topic_safe_id(device))
+    mqtt_topic(format!(
+        "gv2mqtt/energy/{id}/counter",
+        id = topic_safe_id(device)
+    ))
 }
 
 pub fn light_state_topic(device: &ServiceDevice) -> String {
-    format!("gv2mqtt/light/{id}/state", id = topic_safe_id(device))
+    mqtt_topic(format!(
+        "gv2mqtt/light/{id}/state",
+        id = topic_safe_id(device)
+    ))
 }
 
 /// The topic on which we publish event states for a device's event
 /// capability (eg: ice-maker-full, water-empty). The matching HASS event
 /// entity subscribes to this topic.
 pub fn event_state_topic(device: &ServiceDevice, instance: &str) -> String {
-    format!(
+    mqtt_topic(format!(
         "gv2mqtt/event/{id}/{inst}/state",
         id = topic_safe_id(device),
         inst = topic_safe_string(instance)
-    )
+    ))
 }
 
 pub fn light_segment_state_topic(device: &ServiceDevice, segment: u32) -> String {
-    format!(
+    mqtt_topic(format!(
         "gv2mqtt/light/{id}/state/{segment}",
         id = topic_safe_id(device)
-    )
+    ))
 }
 
 pub fn light_zone_state_topic(device: &ServiceDevice, slug: &str) -> String {
-    format!(
+    mqtt_topic(format!(
         "gv2mqtt/light/{id}/zone/{slug}/state",
         id = topic_safe_id(device)
-    )
+    ))
 }
 
 /// All entities use the same topic so that we can mark unavailable
 /// via last-will
 pub fn availability_topic() -> String {
-    "gv2mqtt/availability".to_string()
+    mqtt_topic("gv2mqtt/availability")
 }
 
 pub fn device_availability_topic_for_id(id: &str) -> String {
-    format!("gv2mqtt/{id}/availability")
+    mqtt_topic(format!("gv2mqtt/{id}/availability"))
 }
 
 /// Whether devices that Govee reports as offline become unavailable in Home
@@ -2058,7 +2081,7 @@ async fn run_mqtt_loop(
         // The router subscribes at QoS 0, which would downgrade the delivery
         // of the counter state, see HassClient::publish_reliably
         client
-            .subscribe("gv2mqtt/energy/+/counter", QoS::AtLeastOnce)
+            .subscribe(&mqtt_topic("gv2mqtt/energy/+/counter"), QoS::AtLeastOnce)
             .await?;
 
         tokio::time::sleep(HASS_REGISTER_DELAY).await;

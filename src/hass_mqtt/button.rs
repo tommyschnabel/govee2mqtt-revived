@@ -11,6 +11,7 @@ use crate::service::hass::{
     availability_topic, camel_case_to_space_separated, topic_safe_id, topic_safe_string, HassClient,
 };
 use crate::service::state::StateHandle;
+use crate::service::topic_prefix::bridge_unique_id;
 use async_trait::async_trait;
 use serde::Serialize;
 
@@ -56,7 +57,7 @@ impl ButtonConfig {
 
     pub fn new<NAME: Into<String>>(name: NAME, topic: CommandTopic) -> Self {
         let name = name.into();
-        let unique_id = format!("global-{}", topic_safe_string(&name));
+        let unique_id = bridge_unique_id(format!("global-{}", topic_safe_string(&name)));
         Self {
             base: EntityConfig {
                 availability_topic: availability_topic(),

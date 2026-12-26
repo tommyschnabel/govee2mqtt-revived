@@ -11,6 +11,7 @@ use crate::platform_api::{
 use crate::service::device::Device as ServiceDevice;
 use crate::service::hass::{availability_topic, topic_safe_id, HassClient, IdParameter};
 use crate::service::state::StateHandle;
+use crate::service::topic_prefix::mqtt_topic;
 use anyhow::Context;
 use mosquitto_rs::router::{Params, Payload, State};
 use serde::Serialize;
@@ -65,7 +66,7 @@ impl WorkModeSelect {
     ) -> anyhow::Result<Self> {
         let id = topic_safe_id(device);
         let command_topic = instantiate_route(SET_WORK_MODE_ROUTE, &[("id", &id)])?;
-        let state_topic = format!("gv2mqtt/{id}/notify-work-mode");
+        let state_topic = mqtt_topic(format!("gv2mqtt/{id}/notify-work-mode"));
         let availability_topic = availability_topic();
         let unique_id = format!("gv2mqtt-{id}-workMode");
 
@@ -133,7 +134,7 @@ impl SceneModeSelect {
 
         let id = topic_safe_id(device);
         let command_topic = instantiate_route(SET_MODE_SCENE_ROUTE, &[("id", &id)])?;
-        let state_topic = format!("gv2mqtt/{id}/notify-mode-scene");
+        let state_topic = mqtt_topic(format!("gv2mqtt/{id}/notify-mode-scene"));
         let availability_topic = availability_topic();
         let unique_id = format!("gv2mqtt-{id}-mode-scene");
 
@@ -218,7 +219,7 @@ impl HdmiSourceSelect {
                     icon: Some("mdi:video-input-hdmi".to_string()),
                 },
                 command_topic,
-                state_topic: format!("gv2mqtt/{id}/notify-hdmi-source"),
+                state_topic: mqtt_topic(format!("gv2mqtt/{id}/notify-hdmi-source")),
                 options: inputs.iter().map(|(name, _)| name.clone()).collect(),
             },
             inputs,
@@ -318,7 +319,7 @@ impl FanSpeedSelect {
                     icon: Some("mdi:fan".to_string()),
                 },
                 command_topic,
-                state_topic: format!("gv2mqtt/{id}/notify-fan-speed"),
+                state_topic: mqtt_topic(format!("gv2mqtt/{id}/notify-fan-speed")),
                 options,
             },
             device_id: device.id.to_string(),
@@ -429,7 +430,10 @@ impl ScreenSyncSelect {
 }
 
 fn screen_sync_state_topic(device: &ServiceDevice) -> String {
-    format!("gv2mqtt/{}/notify-screen-sync", topic_safe_id(device))
+    mqtt_topic(format!(
+        "gv2mqtt/{}/notify-screen-sync",
+        topic_safe_id(device)
+    ))
 }
 
 #[async_trait::async_trait]
@@ -501,7 +505,10 @@ fn power_memory_code(label: &str) -> anyhow::Result<u8> {
 }
 
 fn power_memory_state_topic(device: &ServiceDevice) -> String {
-    format!("gv2mqtt/{}/notify-power-memory", topic_safe_id(device))
+    mqtt_topic(format!(
+        "gv2mqtt/{}/notify-power-memory",
+        topic_safe_id(device)
+    ))
 }
 
 pub struct PowerMemorySelect {
@@ -614,7 +621,10 @@ fn motion_distance_code(label: &str) -> anyhow::Result<u8> {
 }
 
 fn motion_distance_state_topic(device: &ServiceDevice) -> String {
-    format!("gv2mqtt/{}/notify-motion-distance", topic_safe_id(device))
+    mqtt_topic(format!(
+        "gv2mqtt/{}/notify-motion-distance",
+        topic_safe_id(device)
+    ))
 }
 
 pub struct MotionDistanceSelect {

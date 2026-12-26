@@ -10,6 +10,7 @@ use crate::service::hass::{
 };
 use crate::service::quirks::{HumidityUnits, Quirk};
 use crate::service::state::StateHandle;
+use crate::service::topic_prefix::{bridge_unique_id, mqtt_topic};
 use crate::temperature::{TemperatureUnits, TemperatureValue, DEVICE_CLASS_TEMPERATURE};
 use async_trait::async_trait;
 use chrono::{DateTime, Utc};
@@ -79,7 +80,7 @@ impl Pm25Sensor {
                     device_class: Some("pm25"),
                     icon: None,
                 },
-                state_topic: format!("gv2mqtt/sensor/{unique_id}/state"),
+                state_topic: mqtt_topic(format!("gv2mqtt/sensor/{unique_id}/state")),
                 state_class: Some(StateClass::Measurement),
                 unit_of_measurement: Some("µg/m³"),
                 json_attributes_topic: None,
@@ -144,7 +145,7 @@ impl EntityInstance for GlobalFixedDiagnostic {
 impl GlobalFixedDiagnostic {
     pub fn new<NAME: Into<String>, VALUE: Into<String>>(name: NAME, value: VALUE) -> Self {
         let name = name.into();
-        let unique_id = format!("global-{}", topic_safe_string(&name));
+        let unique_id = bridge_unique_id(format!("global-{}", topic_safe_string(&name)));
 
         Self {
             sensor: SensorConfig {
@@ -158,7 +159,7 @@ impl GlobalFixedDiagnostic {
                     device_class: None,
                     icon: None,
                 },
-                state_topic: format!("gv2mqtt/sensor/{unique_id}/state"),
+                state_topic: mqtt_topic(format!("gv2mqtt/sensor/{unique_id}/state")),
                 state_class: None,
                 unit_of_measurement: None,
                 json_attributes_topic: None,
@@ -359,7 +360,7 @@ impl CapabilitySensor {
                     device_class,
                     icon,
                 },
-                state_topic: format!("gv2mqtt/sensor/{unique_id}/state"),
+                state_topic: mqtt_topic(format!("gv2mqtt/sensor/{unique_id}/state")),
                 state_class,
                 unit_of_measurement,
                 json_attributes_topic: None,
@@ -566,7 +567,7 @@ impl EnergyMonitoringSensor {
                     device_class: Some(reading.device_class),
                     icon: None,
                 },
-                state_topic: format!("gv2mqtt/sensor/{unique_id}/state"),
+                state_topic: mqtt_topic(format!("gv2mqtt/sensor/{unique_id}/state")),
                 state_class: Some(if reading.energy_counter {
                     StateClass::Total
                 } else {
@@ -656,7 +657,7 @@ impl BatterySensor {
                     device_class: Some("battery"),
                     icon: None,
                 },
-                state_topic: format!("gv2mqtt/sensor/{unique_id}/state"),
+                state_topic: mqtt_topic(format!("gv2mqtt/sensor/{unique_id}/state")),
                 state_class: Some(StateClass::Measurement),
                 json_attributes_topic: None,
                 value_template: None,
@@ -715,9 +716,11 @@ impl DeviceStatusDiagnostic {
                     device_class: None,
                     icon: None,
                 },
-                state_topic: format!("gv2mqtt/sensor/{unique_id}/state"),
+                state_topic: mqtt_topic(format!("gv2mqtt/sensor/{unique_id}/state")),
                 state_class: None,
-                json_attributes_topic: Some(format!("gv2mqtt/sensor/{unique_id}/attributes")),
+                json_attributes_topic: Some(mqtt_topic(format!(
+                    "gv2mqtt/sensor/{unique_id}/attributes"
+                ))),
                 value_template: None,
                 last_reset_value_template: None,
                 unit_of_measurement: None,
@@ -858,9 +861,11 @@ impl SceneInfoSensor {
                     device_class: None,
                     icon: Some("mdi:palette".to_string()),
                 },
-                state_topic: format!("gv2mqtt/sensor/{unique_id}/state"),
+                state_topic: mqtt_topic(format!("gv2mqtt/sensor/{unique_id}/state")),
                 state_class: None,
-                json_attributes_topic: Some(format!("gv2mqtt/sensor/{unique_id}/attributes")),
+                json_attributes_topic: Some(mqtt_topic(format!(
+                    "gv2mqtt/sensor/{unique_id}/attributes"
+                ))),
                 value_template: None,
                 last_reset_value_template: None,
                 unit_of_measurement: None,
@@ -885,7 +890,8 @@ impl EntityInstance for SceneInfoSensor {
                 .await
                 .unwrap_or_default();
             if !catalog.is_empty() {
-                let catalog_topic = format!("gv2mqtt/{}/scene-catalog", self.device_topic_id);
+                let catalog_topic =
+                    mqtt_topic(format!("gv2mqtt/{}/scene-catalog", self.device_topic_id));
                 if let Err(err) = client.publish_obj_retained(&catalog_topic, &catalog).await {
                     log::warn!("Failed to publish scene catalog: {err:#}");
                 }
@@ -1078,9 +1084,11 @@ impl RiceCookerProgramSensor {
                     device_class: None,
                     icon: Some("mdi:pot-steam".to_string()),
                 },
-                state_topic: format!("gv2mqtt/sensor/{unique_id}/state"),
+                state_topic: mqtt_topic(format!("gv2mqtt/sensor/{unique_id}/state")),
                 state_class: None,
-                json_attributes_topic: Some(format!("gv2mqtt/sensor/{unique_id}/attributes")),
+                json_attributes_topic: Some(mqtt_topic(format!(
+                    "gv2mqtt/sensor/{unique_id}/attributes"
+                ))),
                 value_template: None,
                 last_reset_value_template: None,
                 unit_of_measurement: None,
@@ -1186,7 +1194,7 @@ impl RiceCookerSetTemperatureSensor {
                     device_class: Some(DEVICE_CLASS_TEMPERATURE),
                     icon: None,
                 },
-                state_topic: format!("gv2mqtt/sensor/{unique_id}/state"),
+                state_topic: mqtt_topic(format!("gv2mqtt/sensor/{unique_id}/state")),
                 state_class: Some(StateClass::Measurement),
                 json_attributes_topic: None,
                 value_template: None,
@@ -1263,7 +1271,7 @@ impl KettlePlacedOnBase {
                     device_class: Some("timestamp"),
                     icon: Some("mdi:kettle-outline".to_string()),
                 },
-                state_topic: format!("gv2mqtt/sensor/{unique_id}/state"),
+                state_topic: mqtt_topic(format!("gv2mqtt/sensor/{unique_id}/state")),
                 state_class: None,
                 unit_of_measurement: None,
                 json_attributes_topic: None,
@@ -1329,7 +1337,7 @@ impl KettleHeatingState {
                     device_class: None,
                     icon: Some("mdi:kettle-steam".to_string()),
                 },
-                state_topic: format!("gv2mqtt/sensor/{unique_id}/state"),
+                state_topic: mqtt_topic(format!("gv2mqtt/sensor/{unique_id}/state")),
                 state_class: None,
                 unit_of_measurement: None,
                 json_attributes_topic: None,
@@ -1396,7 +1404,7 @@ impl KettleKeepWarmRemaining {
                     device_class: Some("duration"),
                     icon: Some("mdi:timer-sand".to_string()),
                 },
-                state_topic: format!("gv2mqtt/sensor/{unique_id}/state"),
+                state_topic: mqtt_topic(format!("gv2mqtt/sensor/{unique_id}/state")),
                 state_class: None,
                 unit_of_measurement: Some("min"),
                 json_attributes_topic: None,

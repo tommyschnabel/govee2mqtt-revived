@@ -11,6 +11,7 @@ use crate::lamp_parts::{self, Part, PartCommand, PartState, MAX_KELVIN, MIN_KELV
 use crate::service::device::Device as ServiceDevice;
 use crate::service::hass::{availability_topic, topic_safe_id, HassClient};
 use crate::service::state::StateHandle;
+use crate::service::topic_prefix::mqtt_topic;
 use anyhow::Context;
 use async_trait::async_trait;
 use mosquitto_rs::router::{Params, Payload, State};
@@ -22,10 +23,10 @@ use std::time::Duration;
 const PART_OFF_SETTLE: Duration = Duration::from_millis(500);
 
 fn state_topic(device: &ServiceDevice, slug: &str) -> String {
-    format!(
+    mqtt_topic(format!(
         "gv2mqtt/light/{id}/part/{slug}/state",
         id = topic_safe_id(device)
-    )
+    ))
 }
 
 #[derive(Clone)]

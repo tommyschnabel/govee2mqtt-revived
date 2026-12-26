@@ -356,6 +356,8 @@ const ISSUE_76_EXPLANATION: &str = "\
 impl ServeCommand {
     pub async fn run(&self, args: &crate::Args) -> anyhow::Result<()> {
         log::info!("Starting service. version {}", govee_version());
+        // Before anything builds a topic
+        crate::service::topic_prefix::set_topic_prefix(args.hass_args.mqtt_topic_prefix()?)?;
         let state = Arc::new(crate::service::state::State::new());
 
         // The web page comes first: it is where a verification code for the

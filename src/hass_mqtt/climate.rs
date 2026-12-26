@@ -6,6 +6,7 @@ use crate::platform_api::{DeviceCapability, DeviceParameters};
 use crate::service::device::Device as ServiceDevice;
 use crate::service::hass::{availability_topic, topic_safe_id, topic_safe_string, HassClient};
 use crate::service::state::StateHandle;
+use crate::service::topic_prefix::mqtt_topic;
 use crate::temperature::{
     TemperatureScale, TemperatureUnits, TemperatureValue, DEVICE_CLASS_TEMPERATURE,
 };
@@ -131,7 +132,7 @@ impl TargetTemperatureEntity {
             SET_TEMPERATURE_ROUTE,
             &[("id", &id), ("instance", &inst), ("units", &units_label)],
         )?;
-        let state_topic = format!("gv2mqtt/{id}/advise-set-temperature");
+        let state_topic = mqtt_topic(format!("gv2mqtt/{id}/advise-set-temperature"));
 
         Ok(Self {
             number: NumberConfig {

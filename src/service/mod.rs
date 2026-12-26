@@ -16,3 +16,4 @@ pub mod segment_batch;
 pub mod segment_resend;
 pub mod state;
 pub mod toggle_requests;
+pub mod topic_prefix;
